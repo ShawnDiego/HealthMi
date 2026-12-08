@@ -57,7 +57,11 @@ actor SyncEngine {
         if let cached = sleepCache[key] {
             return cached
         }
-        let items = try await client.fetchData(key: "sleep", startTime: startTime, endTime: endTime)
+        // 部分手表/手环把睡眠存在 watch_night_sleep / watch_day_sleep 下（结构与 sleep 相同），只查 sleep 会拿到 0 条
+        var items: [MiItem] = []
+        for sleepKey in ["sleep", "watch_night_sleep", "watch_day_sleep"] {
+            items += try await client.fetchData(key: sleepKey, startTime: startTime, endTime: endTime)
+        }
         sleepCache[key] = items
         return items
     }
